@@ -1,0 +1,14 @@
+-- config.json --
+{
+  "license": "MIT",
+  "targets": {
+    "cask": {},
+    "arch": {},
+    "nix": {},
+    "ebuild-binary": {
+      "category": "sys-apps"
+    }
+  }
+}
+-- adoption-blockers.txt --
+Linux-only assets; keep Linux Homebrew if supported but no macOS/Windows advertising. Verify xattr behavior, docs and Gentoo identity; wire draft attachment and retire overlay updater after receiver handover.
