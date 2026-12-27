@@ -18,8 +18,10 @@ var helpText string
 var Version = "dev"
 
 type runOptions struct {
-	fs          scanner.FileSystem
-	xattrStore  xattr.Store
+	fs            scanner.FileSystem
+	xattrStore    xattr.Store
+	xattrColumns  []string
+	maxXattrWidth int
 }
 
 type RunOption func(*runOptions)
@@ -201,6 +203,25 @@ func Run(args []string, out io.Writer, errOut io.Writer, opts ...RunOption) erro
 				jsonOutput = true
 			case "no-header":
 				noHeader = true
+			case "xattr-column":
+				if !hasVal && i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+					i++
+					val = args[i]
+				}
+				if val == "" || strings.ContainsAny(val, "\x00\r\n\t") {
+					return fmt.Errorf("--xattr-column requires an attribute name")
+				}
+				runCfg.xattrColumns = append(runCfg.xattrColumns, val)
+			case "max-xattr-width":
+				if !hasVal && i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+					i++
+					val = args[i]
+				}
+				width, err := strconv.Atoi(val)
+				if err != nil || width < 0 {
+					return fmt.Errorf("--max-xattr-width requires a non-negative integer")
+				}
+				runCfg.maxXattrWidth = width
 			case "author":
 				showAuthor = true
 			case "creator":
@@ -499,6 +520,9 @@ func Run(args []string, out io.Writer, errOut io.Writer, opts ...RunOption) erro
 	}
 
 	hasMutation := setTags != nil || addTags != nil || removeTags != nil || clearTags || setComment != nil || clearComment || setRating != nil || clearRating
+	if len(runCfg.xattrColumns) > 0 && (hasMutation || inspectMode || allXdg || allXattr || jsonOutput || multiColumn || format == "commas" || format == "horizontal") {
+		return fmt.Errorf("--xattr-column requires a tabular listing (not mutation, inspect, JSON or multi-column output)")
+	}
 	if hasMutation {
 		return runMutate(runCfg, paths, setTags, addTags, removeTags, clearTags, setComment, clearComment, setRating, clearRating)
 	}

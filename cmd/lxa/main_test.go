@@ -177,6 +177,7 @@ type Options struct {
 	Xattrs       map[string][]string       `json:"xattrs"`
 	MockFiles    map[string]FileMetadata   `json:"mockFiles"`
 	UseMockFS    bool                      `json:"useMockFS"`
+	ExactOutput  bool                      `json:"exactOutput"`
 }
 
 func extractTxtar(t *testing.T, archive *txtar.Archive) string {
@@ -311,6 +312,13 @@ func TestScenarios(t *testing.T) {
 
 			if err != nil {
 				t.Errorf("expected no error, got %v. errOut: %s", err, errOut.String())
+			}
+
+			if opts.ExactOutput {
+				if got := out.String(); got != expectedOutput {
+					t.Errorf("complete output differs:\n got: %q\nwant: %q", got, expectedOutput)
+				}
+				return
 			}
 
 			// Clean whitespace padding introduced dynamically by text/tabwriter based on filepaths

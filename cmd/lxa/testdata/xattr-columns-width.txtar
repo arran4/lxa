@@ -1,0 +1,34 @@
+-- options.json --
+{
+  "args": [
+    "--xattr-column=user.flag",
+    "--max-xattr-width=5"
+  ],
+  "xattrs": {
+    "alpha": [
+      "user.flag",
+      "abcdefghij"
+    ],
+    "beta": [
+      "user.flag",
+      "short"
+    ]
+  },
+  "mockFiles": {
+    "alpha": {
+      "mode": 420,
+      "size": 1
+    },
+    "beta": {
+      "mode": 420,
+      "size": 1
+    }
+  },
+  "useMockFS": true,
+  "exactOutput": true
+}
+-- input/alpha --
+-- input/beta --
+-- expected/output.txt --
+alpha      abcd…
+beta       short
