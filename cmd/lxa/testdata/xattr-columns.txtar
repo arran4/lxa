@@ -1,0 +1,55 @@
+-- options.json --
+{
+  "args": [
+    "--header",
+    "--xattr-column=user.flag",
+    "--xattr-column",
+    "user.note"
+  ],
+  "xattrs": {
+    "alpha": [
+      "user.flag",
+      "current",
+      "user.note",
+      "line\n\t\u001b",
+      "user.xdg.tags",
+      "tag",
+      "user.xdg.comment",
+      "existing"
+    ],
+    "beta": [
+      "user.note",
+      ""
+    ],
+    "gamma": [
+      "user.flag",
+      "-",
+      "user.note",
+      "\\"
+    ]
+  },
+  "mockFiles": {
+    "alpha": {
+      "mode": 420,
+      "size": 1
+    },
+    "beta": {
+      "mode": 420,
+      "size": 1
+    },
+    "gamma": {
+      "mode": 420,
+      "size": 1
+    }
+  },
+  "useMockFS": true,
+  "exactOutput": true
+}
+-- input/alpha --
+-- input/beta --
+-- input/gamma --
+-- expected/output.txt --
+FILENAME  TAGS  COMMENTS  user.flag  user.note
+alpha     tag   existing  current    line\n\t\x1b
+beta                      -          ""
+gamma                     "-"        \\

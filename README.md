@@ -55,6 +55,16 @@ PERMISSIONS  NODE  OWNER  GROUP  SIZE  MODIFIED      FILENAME                   
 -rw-rw-rw-   1     user   user   1.6G  Jun 12  2025  Generic.TV.Show.S02E04.mkv  Seen  Watched 90% at 21:19
 ```
 
+### Custom extended attribute columns
+
+Append specific attributes to the normal listing without replacing XDG tags or comments:
+
+```sh
+lxa --header --xattr-column=user.project.status --xattr-column=user.project.updated /path/to/projects
+```
+
+Repeat the option for each exact attribute name; columns appear in the requested order after TAGS and COMMENTS. Both `--xattr-column=NAME` and `--xattr-column NAME` are accepted. Use `--header` to label columns with their exact names. Values are untruncated by default; use `--max-xattr-width=40` (or another character limit) for compact previews of longer values such as JSON. Truncated values end in an ellipsis, and a limit of zero means unlimited. Values use escapes for controls, backslashes, quotes and invalid UTF-8 to keep each value in one cell; `-` means missing or unreadable, `""` means an empty value, and a literal dash is displayed as `"-"`. This is read-only and works with normal and long listings. For all attributes or machine-readable values, use `lxa inspect` or `lxa --json` instead of combining them with this option. Comma and multi-column layouts and mutation flags cannot be combined with custom columns.
+
 ### Modes
 Show only files with XDG metadata, tags, or comments specifically using the `--mode` flag:
 ```bash

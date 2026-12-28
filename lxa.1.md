@@ -150,6 +150,12 @@ lxa - a Linux-first file listing and inspection tool focused on extended attribu
 **--header**
 : Show header row (title).
 
+**--xattr-column=NAME**
+: Append a column for the exact extended attribute name after TAGS and COMMENTS. Repeat to add columns in order. Use **--header** to label them. Values are not truncated by default; controls, backslashes, quotes and invalid UTF-8 are escaped. A missing or unreadable value is shown as `-`, an empty value as `""`, and a literal dash as `"-"`. This listing option is read-only and cannot be combined with inspection, JSON, mutation or multi-column/comma layouts.
+
+**--max-xattr-width=N**
+: Limit the rendered value of each custom column to N characters, appending an ellipsis when cut. Zero (default) means unlimited. Useful for compact previews of long values such as JSON; headings retain the actual attribute name.
+
 **--author**
 : Show author (reads `user.author` xattr).
 

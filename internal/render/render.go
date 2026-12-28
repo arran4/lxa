@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"os/user"
+	"strconv"
 	"strings"
 	"syscall"
 	"text/tabwriter"
@@ -28,16 +29,16 @@ type Renderer struct {
 
 // Options configure the renderer.
 type Options struct {
-	JSONOutput      bool
-	Inspect         bool
-	MaxTagsWidth    int
-	MaxCommentWidth int
-	NoWrap          bool
-	NoHeader        bool
-	LongListing     bool
-	NoGroup         bool
-	NoUser          bool
-	ShowHeader      bool // changed from ShowTitle
+	JSONOutput       bool
+	Inspect          bool
+	MaxTagsWidth     int
+	MaxCommentWidth  int
+	NoWrap           bool
+	NoHeader         bool
+	LongListing      bool
+	NoGroup          bool
+	NoUser           bool
+	ShowHeader       bool // changed from ShowTitle
 	ShowAuthor       bool
 	ShowCreator      bool
 	ShowOrigin       bool
@@ -46,6 +47,8 @@ type Options struct {
 	ShowSamba        bool
 	ShowCapabilities bool
 	ShowACL          bool
+	XattrColumns     []string
+	MaxXattrWidth    int
 	SingleColumn     bool // -1 flag
 	MultiColumn      bool // -C flag
 
@@ -185,6 +188,9 @@ func (r *Renderer) File(f scanner.FileInfo) {
 		}
 
 		header = append(header, "TAGS", "COMMENTS")
+		for _, name := range r.opts.XattrColumns {
+			header = append(header, quoteXattrCell(name))
+		}
 
 		_, _ = fmt.Fprintln(r.tw, strings.Join(header, "\t"))
 		r.headerPrinted = true
@@ -424,6 +430,21 @@ func (r *Renderer) renderList(f scanner.FileInfo) {
 	}
 
 	cols = append(cols, tagsStr, cmntStr)
+	for _, name := range r.opts.XattrColumns {
+		value, ok := f.Metadata.All[name]
+		if !ok || value == nil {
+			cols = append(cols, "-")
+		} else {
+			cell := quoteXattrCell(string(value))
+			if max := r.opts.MaxXattrWidth; max > 0 {
+				runes := []rune(cell)
+				if len(runes) > max {
+					cell = string(runes[:max-1]) + "…"
+				}
+			}
+			cols = append(cols, cell)
+		}
+	}
 
 	line := strings.Join(cols, "\t")
 	if r.opts.Zero {
@@ -441,6 +462,16 @@ func (r *Renderer) renderList(f scanner.FileInfo) {
 			_, _ = fmt.Fprintln(r.tw, line)
 		}
 	}
+}
+
+// quoteXattrCell keeps arbitrary attribute bytes on a single table cell.
+// strconv.Quote preserves invalid UTF-8 and escapes terminal controls.
+func quoteXattrCell(value string) string {
+	quoted := strconv.Quote(value)
+	if value == "" || value == "-" {
+		return quoted
+	}
+	return quoted[1 : len(quoted)-1]
 }
 
 func (r *Renderer) renderInspect(f scanner.FileInfo) {
@@ -529,7 +560,7 @@ func (r *Renderer) Close() {
 			currLine := ""
 			words := strings.Split(out, " ")
 			for _, w := range words {
-				if len(currLine) + len(w) + 1 > width && currLine != "" {
+				if len(currLine)+len(w)+1 > width && currLine != "" {
 					lines = append(lines, currLine)
 					currLine = w
 				} else {
